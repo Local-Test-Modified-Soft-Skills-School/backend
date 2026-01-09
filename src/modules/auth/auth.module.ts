@@ -23,8 +23,8 @@ import { Ip, IpSchema } from 'src/database/models/ip.schema';
     }),
     ThrottlerModule.forRoot([
       {
-        ttl: 10000,
-        limit: 5,
+        ttl: 60000,  
+        limit: 100,  
       },
     ]),
   ],
