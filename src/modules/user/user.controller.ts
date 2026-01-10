@@ -130,7 +130,7 @@ export class UserController {
 
   @Post(':userId/tests/belbin/results')
   @HttpCode(201)
-  @Roles(Role.USER)
+  @Roles(Role.USER, Role.ADMIN)
   @UseGuards(AuthGuard, RolesGuard)
   @ApiOperation({ summary: 'Submit belbin test results' })
   @ApiBearerAuth()
@@ -156,7 +156,7 @@ export class UserController {
 
   @Post(':userId/tests/:testId/results')
   @HttpCode(201)
-  @Roles(Role.USER)
+  @Roles(Role.USER, Role.ADMIN)
   @UseGuards(AuthGuard, RolesGuard)
   async addResults(
     @Body() body: AddResultsDto[],

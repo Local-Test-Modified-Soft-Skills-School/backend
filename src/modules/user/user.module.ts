@@ -4,8 +4,7 @@ import { UserController } from './user.controller';
 import { MongooseModule } from '@nestjs/mongoose';
 import { User, UserSchema } from 'src/database/models/user.schema';
 import { LoggerService } from 'src/common/helpers/winston.logger';
-import { Test } from '@nestjs/testing';
-import { TestSchema } from 'src/database/models/test.schema';
+import { Test, TestSchema } from 'src/database/models/test.schema';
 import { BelbinService } from './belbin.service';
 
 @Module({
@@ -18,4 +17,4 @@ import { BelbinService } from './belbin.service';
   controllers: [UserController],
   providers: [UserService, LoggerService, BelbinService],
 })
-export class UserModule {}
+export class UserModule { }
