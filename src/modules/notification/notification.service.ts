@@ -156,6 +156,18 @@ export class NotificationService {
       throw new HttpException('Notification not found', HttpStatus.NOT_FOUND);
     }
 
+    const updateFields = {};
+    for (const key of Object.keys(body)) {
+      updateFields[`notifications.$.${key}`] = body[key];
+    }
+
+    if (Object.keys(updateFields).length > 0) {
+      await this.userModel.updateMany(
+        { 'notifications._id': new Types.ObjectId(id as string) },
+        { $set: updateFields }
+      );
+    }
+
     return updatedNotification;
   }
 
