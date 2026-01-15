@@ -174,9 +174,12 @@ export class NotificationService {
   streamNotifications(): Observable<any> {
     return new Observable((observer) => {
       const subscription = this.notificationSubject.subscribe(
-        (notification) => {
+        (notification: any) => {
           observer.next({
-            data: notification,
+            data: {
+              ...notification.toObject ? notification.toObject() : notification,
+              studentIds: notification.studentIds || [],
+            },
             id: notification._id.toString(),
             event: 'notification',
           });
