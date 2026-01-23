@@ -154,6 +154,18 @@ export class UserService {
     return updatedUser;
   }
 
+  async delete(userId: string): Promise<{ deleted: boolean }> {
+    const result = await this.userModel.findByIdAndDelete(userId);
+
+    if (!result) {
+      this.logger.error('User not found');
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    this.logger.info('Deleted user:', userId);
+    return { deleted: true };
+  }
+
   async addBelbinResults(
     result: Record<BelbinRole, number>,
     userId: string,
