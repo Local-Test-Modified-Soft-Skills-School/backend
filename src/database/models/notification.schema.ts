@@ -17,6 +17,9 @@ export class Notification {
   @Prop({ type: Object })
   meta: Record<string, any>;
 
+  @Prop({ type: [Types.ObjectId] })
+  softSkills: ObjectId[];
+
   @Prop()
   type: string;
 
