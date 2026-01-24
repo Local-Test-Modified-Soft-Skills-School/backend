@@ -40,13 +40,18 @@ import {
   UpdateNotificationRequest,
   UpdateNotificationResponse,
 } from './dto/notification-swagger.dto';
+import {
+  GenerateFocusGroupRequest,
+  GenerateFocusGroupResponse,
+} from './dto/focus-group-swagger.dto';
+import { GenerateFocusGroupDto, FocusGroupResponseDto } from './dto/focus-group.dto';
 import { Observable } from 'rxjs';
 import { User } from 'src/common/decorators/user.decorator';
 
 @ApiTags('Notification')
 @Controller('notifications')
 export class NotificationController {
-  constructor(private readonly notificationService: NotificationService) {}
+  constructor(private readonly notificationService: NotificationService) { }
 
   @Post()
   @HttpCode(201)
@@ -71,6 +76,30 @@ export class NotificationController {
 
     return notification;
   }
+
+  @Post('focus-group')
+  @HttpCode(200)
+  @Roles(Role.ADMIN)
+  @UseGuards(AuthGuard, RolesGuard)
+  @ApiOperation({ summary: 'Generate focus group recommendations' })
+  @ApiBearerAuth()
+  @ApiBody({
+    type: GenerateFocusGroupRequest,
+    description: 'Soft skill IDs and participant count',
+  })
+  @ApiResponse({
+    type: GenerateFocusGroupResponse,
+    status: 200,
+    description: 'Focus group recommendations generated successfully',
+  })
+  async generateFocusGroup(
+    @Body() body: GenerateFocusGroupDto,
+  ): Promise<FocusGroupResponseDto> {
+    const focusGroup = await this.notificationService.generateFocusGroup(body);
+
+    return focusGroup;
+  }
+
 
   @Sse('stream')
   @ApiOperation({ summary: 'Stream notifications via SSE' })

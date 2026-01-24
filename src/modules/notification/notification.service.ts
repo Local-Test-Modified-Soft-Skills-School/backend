@@ -12,6 +12,9 @@ import { LoggerService } from 'src/common/helpers/winston.logger';
 import { findByIdDto } from 'src/common/dto/findById.dto';
 import { deleteByIdDto } from 'src/common/dto/deleteById.dto';
 import { Observable, Subject } from 'rxjs';
+import { SoftSkill } from 'src/database/models/soft-skill.schema';
+import { Characteristic } from 'src/database/models/characteristic.schema';
+import { GenerateFocusGroupDto, FocusGroupResponseDto } from './dto/focus-group.dto';
 
 @Injectable()
 export class NotificationService {
@@ -22,6 +25,10 @@ export class NotificationService {
     private readonly notificationModel: Model<NotificationDB>,
     @InjectModel(UserDB.name)
     private readonly userModel: Model<UserDB>,
+    @InjectModel(SoftSkill.name)
+    private readonly softSkillModel: Model<SoftSkill>,
+    @InjectModel(Characteristic.name)
+    private readonly characteristicModel: Model<Characteristic>,
     private readonly logger: LoggerService,
   ) { }
 
@@ -169,6 +176,77 @@ export class NotificationService {
     }
 
     return updatedNotification;
+  }
+
+  async generateFocusGroup(body: GenerateFocusGroupDto): Promise<FocusGroupResponseDto> {
+    const { targetIds, count, selectionType } = body;
+
+    let characteristicIds = new Set<string>();
+
+    if (selectionType === 'softSkills') {
+      const softSkills = await this.softSkillModel.find({
+        _id: { $in: targetIds.map(id => new Types.ObjectId(id as any)) },
+      });
+
+      if (softSkills.length === 0) {
+        throw new HttpException('Soft skills not found', HttpStatus.NOT_FOUND);
+      }
+
+      softSkills.forEach(softSkill => {
+        if (softSkill.characteristics) {
+          softSkill.characteristics.forEach(char => {
+            characteristicIds.add(char.characteristicId.toString());
+          });
+        }
+      });
+    } else {
+      characteristicIds = new Set(targetIds.map(id => id.toString()));
+    }
+
+    if (characteristicIds.size === 0) {
+      throw new HttpException(
+        'No characteristics found for selected criteria',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    const users = await this.userModel.find({
+      tests: { $exists: true, $ne: [] },
+    });
+
+    const userScores = users.map(user => {
+      let totalScore = 0;
+
+      if (user.tests && Array.isArray(user.tests)) {
+        user.tests.forEach((test: any) => {
+          if (test.results && test.results.characteristics) {
+            test.results.characteristics.forEach((char: any) => {
+              if (characteristicIds.has(char.characteristicId.toString())) {
+                totalScore += char.points || 0;
+              }
+            });
+          }
+        });
+      }
+
+      return {
+        _id: user._id,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        score: totalScore,
+      };
+    });
+
+    const usersWithScores = userScores.filter(user => user.score > 0);
+
+    const recommendedUsers = usersWithScores
+      .sort((a, b) => a.score - b.score)
+      .slice(0, count);
+
+    this.logger.info(`Generated focus group (${selectionType}): ${recommendedUsers.length} users`);
+
+    return { users: recommendedUsers };
   }
 
   streamNotifications(): Observable<any> {
