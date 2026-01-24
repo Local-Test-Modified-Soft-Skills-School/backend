@@ -1,9 +1,9 @@
 import { ApiProperty, PickType } from '@nestjs/swagger';
 import { UserDto } from './user.dto';
 
-export class GetAllUsersResponse extends UserDto {}
+export class GetAllUsersResponse extends UserDto { }
 
-export class GetUserResponse extends UserDto {}
+export class GetUserResponse extends UserDto { }
 
 export class UpdateUserRequest extends PickType(UserDto, [
   'firstName',
@@ -56,4 +56,12 @@ export class AddBelbinResultsResponse extends UserDto {
     ],
   })
   tests: Record<string, any>[];
+}
+
+export class DeleteUserResponse {
+  @ApiProperty({
+    example: true,
+    description: 'Whether the user was successfully deleted',
+  })
+  deleted: boolean;
 }

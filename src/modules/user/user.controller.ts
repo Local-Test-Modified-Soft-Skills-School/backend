@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
@@ -23,6 +24,7 @@ import { HttpException, HttpStatus } from '@nestjs/common';
 import {
   AddBelbinResultsRequest,
   AddBelbinResultsResponse,
+  DeleteUserResponse,
   GetAllUsersResponse,
   GetUserResponse,
   UpdateUserRequest,
@@ -126,6 +128,31 @@ export class UserController {
     const updatedUser = await this.userService.update(id, updateUserDto);
 
     return updatedUser;
+  }
+
+  @Delete(':id')
+  @HttpCode(200)
+  @Roles(Role.ADMIN)
+  @UseGuards(AuthGuard, RolesGuard)
+  @ApiOperation({ summary: 'Delete user' })
+  @ApiBearerAuth()
+  @ApiResponse({
+    type: DeleteUserResponse,
+    status: 200,
+    description: 'The user has been successfully deleted',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'User not found',
+  })
+  async deleteUser(@Param() id: findByIdDto): Promise<{ deleted: boolean }> {
+    if (!isValidObjectId(id)) {
+      throw new HttpException('Invalid ID', HttpStatus.BAD_REQUEST);
+    }
+
+    const result = await this.userService.delete(id.id);
+
+    return result;
   }
 
   @Post(':userId/tests/belbin/results')
