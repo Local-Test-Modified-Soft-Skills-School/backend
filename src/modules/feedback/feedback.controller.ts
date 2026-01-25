@@ -14,10 +14,10 @@ import { CreateFeedbackDto, UpdateFeedbackDto } from './dto/feedback.dto';
 import { Feedback } from 'src/types/feedback.type';
 import { findByIdDto } from 'src/common/dto/findById.dto';
 import { deleteByIdDto } from 'src/common/dto/deleteById.dto';
-import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/common/enums/user-role.enum';
+import { Permissions } from 'src/common/decorators/permissions.decorator';
+import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 import { AuthGuard } from 'src/common/guards/auth.guard';
-import { RolesGuard } from 'src/common/guards/role.guard';
+import { PermissionsGuard } from 'src/common/guards/permissions.guard';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -38,12 +38,12 @@ import {
 @ApiTags('Feedback')
 @Controller('feedbacks')
 export class FeedbackController {
-  constructor(private readonly feedbackService: FeedbackService) {}
+  constructor(private readonly feedbackService: FeedbackService) { }
 
   @Post()
   @HttpCode(201)
-  @Roles(Role.ADMIN, Role.USER)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Add feedback' })
   @ApiBearerAuth()
   @ApiBody({
@@ -61,8 +61,8 @@ export class FeedbackController {
 
   @Get()
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PANEL_USERS)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all feedbacks' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -76,8 +76,8 @@ export class FeedbackController {
 
   @Get(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PANEL_USERS)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get feedback' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -95,8 +95,8 @@ export class FeedbackController {
 
   @Patch(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PANEL_USERS)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Update feedback' })
   @ApiBearerAuth()
   @ApiBody({
@@ -109,16 +109,16 @@ export class FeedbackController {
     description: 'The feedback successfully updated',
   })
   update(
-    @Param('id') id: findByIdDto,
+    @Param('id') id: string,
     @Body() body: UpdateFeedbackDto,
   ): Promise<Feedback> {
-    return this.feedbackService.update(id, body);
+    return this.feedbackService.update({ id }, body);
   }
 
   @Delete(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PANEL_USERS)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Delete feedback' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -130,7 +130,7 @@ export class FeedbackController {
     status: 404,
     description: 'Feedback not found',
   })
-  async remove(@Param('id') id: deleteByIdDto): Promise<Feedback> {
-    return await this.feedbackService.remove(id);
+  async remove(@Param('id') id: string): Promise<Feedback> {
+    return await this.feedbackService.remove({ id });
   }
 }

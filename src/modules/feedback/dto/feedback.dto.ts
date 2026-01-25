@@ -10,7 +10,7 @@ export class FeedbackDto {
   _id: ObjectId;
 
   @ApiProperty({
-    example: '65b5c11125f8ef20c3de9ce3',
+    example: 'belbin',
     required: true,
   })
   @IsString()
@@ -18,12 +18,30 @@ export class FeedbackDto {
   testId: string;
 
   @ApiProperty({
-    example: 'What a great test!',
+    example: '65b5c11125f8ef20c3de9ce3',
     required: true,
+    description: 'ID of the user whose results this feedback is for',
   })
   @IsString()
   @IsNotEmpty()
-  title: string;
+  userId: string;
+
+  @ApiProperty({
+    example: '65b5c11125f8ef20c3de9ce3',
+    required: true,
+    description: 'ID of the user who left this feedback',
+  })
+  @IsString()
+  @IsNotEmpty()
+  authorId: string;
+
+  @ApiProperty({
+    example: 'What a great test!',
+    required: false,
+  })
+  @IsString()
+  @IsOptional()
+  title?: string;
 
   @ApiProperty({
     example: 'Tamara Petrovna',
@@ -53,6 +71,8 @@ export class CreateFeedbackDto extends OmitType(FeedbackDto, [
 export class UpdateFeedbackDto extends OmitType(FeedbackDto, [
   '_id',
   'testId',
+  'userId',
+  'authorId',
   'created_at',
 ]) {
   @IsOptional()
@@ -64,3 +84,4 @@ export class UpdateFeedbackDto extends OmitType(FeedbackDto, [
   @IsOptional()
   message: string;
 }
+

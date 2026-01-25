@@ -22,10 +22,10 @@ import { SoftSkillService } from './soft-skill.service';
 import { CreateSoftSkillDto, UpdateSoftSkillDto } from './dto/soft-skill.dto';
 import { SoftSkill } from 'src/types/soft-skill.type';
 import { findByIdDto } from 'src/common/dto/findById.dto';
-import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/common/enums/user-role.enum';
+import { Permissions } from 'src/common/decorators/permissions.decorator';
+import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 import { AuthGuard } from 'src/common/guards/auth.guard';
-import { RolesGuard } from 'src/common/guards/role.guard';
+import { PermissionsGuard } from 'src/common/guards/permissions.guard';
 import {
   CreateSoftSkillRequest,
   CreateSoftSkillResponse,
@@ -42,12 +42,12 @@ import { isValidObjectId } from 'mongoose';
 @ApiTags('Soft Skill')
 @Controller('soft-skills')
 export class SoftSkillController {
-  constructor(private readonly softSkillService: SoftSkillService) {}
+  constructor(private readonly softSkillService: SoftSkillService) { }
 
   @Post()
   @HttpCode(201)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.SKILLS_CREATE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Add soft skill' })
   @ApiBearerAuth()
   @ApiBody({
@@ -62,15 +62,16 @@ export class SoftSkillController {
   async createSoftSkill(
     @Body() createSoftSkillDto: CreateSoftSkillDto,
   ): Promise<SoftSkill> {
-    const newSoftSkill = await this.softSkillService.create(createSoftSkillDto);
+    const newSoftSkill =
+      await this.softSkillService.create(createSoftSkillDto);
 
     return newSoftSkill;
   }
 
   @Get()
   @HttpCode(200)
-  @Roles(Role.ADMIN, Role.USER)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all soft skills' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -90,8 +91,8 @@ export class SoftSkillController {
 
   @Get(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN, Role.USER)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get soft skill' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -111,8 +112,8 @@ export class SoftSkillController {
 
   @Delete(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.SKILLS_DELETE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Delete soft skill' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -134,8 +135,8 @@ export class SoftSkillController {
 
   @Patch(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.SKILLS_EDIT)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Update soft skill' })
   @ApiBearerAuth()
   @ApiBody({

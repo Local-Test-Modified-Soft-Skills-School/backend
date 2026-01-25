@@ -36,7 +36,6 @@ export class AuthController {
   }
 
   @Throttle({ default: { limit: 5, ttl: 10000 } })
-  // @UseGuards(CustomThrottlerGuard)
   @Post('/signin')
   @ApiOperation({
     summary:

@@ -19,35 +19,16 @@ export class FeedbackService {
   ) {}
 
   async create(body: CreateFeedbackDto): Promise<Feedback> {
-    const { testId } = body;
-
     const feedback = new this.feedbackModel({
       ...body,
       created_at: new Date(),
     });
-
-    await this.addFeedbackToTest(testId, feedback);
 
     const createdFeedback = await feedback.save();
 
     return createdFeedback;
   }
 
-  async addFeedbackToTest(testId: string, feedback: Feedback): Promise<any> {
-    const objectId = new Types.ObjectId(testId);
-
-    const updatedTest = await this.userModel.findOneAndUpdate(
-      { 'tests._id': objectId },
-      { $set: { 'tests.$.feedback': feedback } },
-      { new: true },
-    );
-
-    if (!updatedTest) {
-      throw new HttpException('Test not found', HttpStatus.NOT_FOUND);
-    }
-
-    return updatedTest;
-  }
 
   async findAll(): Promise<Feedback[]> {
     const feedbacks = await this.feedbackModel.find({});

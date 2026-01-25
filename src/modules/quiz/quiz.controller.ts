@@ -21,10 +21,10 @@ import { TestService } from './quiz.service';
 import { Test } from 'src/types/test.type';
 import { CreateTestDto } from './dto/quiz.dto';
 import { findByIdDto } from 'src/common/dto/findById.dto';
-import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/common/enums/user-role.enum';
+import { Permissions } from 'src/common/decorators/permissions.decorator';
+import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 import { AuthGuard } from 'src/common/guards/auth.guard';
-import { RolesGuard } from 'src/common/guards/role.guard';
+import { PermissionsGuard } from 'src/common/guards/permissions.guard';
 import {
   CreateTestRequest,
   CreateTestResponse,
@@ -39,12 +39,12 @@ import { BELBIN_TEST_ID } from 'src/common/enums/belbin.enum';
 @ApiTags('Test')
 @Controller('tests')
 export class TestController {
-  constructor(private readonly testService: TestService) {}
+  constructor(private readonly testService: TestService) { }
 
   @Post()
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.TESTS_CREATE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Add test' })
   @ApiBearerAuth()
   @ApiBody({
@@ -64,8 +64,8 @@ export class TestController {
 
   @Get()
   @HttpCode(201)
-  @Roles(Role.USER, Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_MAIN)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all tests' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -81,8 +81,8 @@ export class TestController {
 
   @Get('/belbin')
   @HttpCode(201)
-  @Roles(Role.USER, Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_MAIN)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get belbin test' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -102,8 +102,8 @@ export class TestController {
 
   @Get(':id')
   @HttpCode(201)
-  @Roles(Role.USER, Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_MAIN)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get test' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -130,8 +130,8 @@ export class TestController {
 
   @Delete(':id')
   @HttpCode(201)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.TESTS_DELETE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Delete test' })
   @ApiBearerAuth()
   @ApiResponse({
