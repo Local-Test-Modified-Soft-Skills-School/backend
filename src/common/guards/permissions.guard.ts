@@ -48,7 +48,6 @@ export class PermissionsGuard implements CanActivate {
 
       const effectivePermissions = await this.getCachedPermissions(user.role);
 
-      // Check if user has ALL required permissions
       const hasAllPermissions = requiredPermissions.every((p) =>
         effectivePermissions.includes(p),
       );
@@ -73,29 +72,23 @@ export class PermissionsGuard implements CanActivate {
     }
   }
 
-  /**
-   * Get cached permissions for a role, fetching from DB if cache expired
-   */
+
   private async getCachedPermissions(roleKey: string): Promise<string[]> {
     const now = Date.now();
     const cached = PermissionsGuard.roleCache.get(roleKey);
 
-    // Return cached if valid
     if (cached && cached.expiresAt > now) {
       return cached.permissions;
     }
 
-    // Fetch from database
     const role = await this.roleModel.findOne({ key: roleKey }).exec();
 
     if (!role) {
       throw new ForbiddenException(`Role "${roleKey}" not found`);
     }
 
-    // Get effective permissions (including inheritance)
     const permissions = await this.getEffectivePermissions(role);
 
-    // Cache the result
     PermissionsGuard.roleCache.set(roleKey, {
       permissions,
       expiresAt: now + PermissionsGuard.CACHE_TTL_MS,
@@ -104,18 +97,14 @@ export class PermissionsGuard implements CanActivate {
     return permissions;
   }
 
-  /**
-   * Get permissions including inherited ones
-   */
+
   private async getEffectivePermissions(role: RoleDocument): Promise<string[]> {
-    // Wildcard means all permissions
     if (role.permissions.includes('*')) {
       return ALL_PERMISSIONS;
     }
 
     let permissions = [...role.permissions];
 
-    // Add inherited permissions
     if (role.inheritFrom) {
       const parentRole = await this.roleModel
         .findById(role.inheritFrom)
@@ -131,9 +120,6 @@ export class PermissionsGuard implements CanActivate {
     return permissions;
   }
 
-  /**
-   * Clear cache for a specific role (call when role is updated)
-   */
   static clearCache(roleKey?: string): void {
     if (roleKey) {
       PermissionsGuard.roleCache.delete(roleKey);

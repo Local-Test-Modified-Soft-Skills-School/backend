@@ -42,7 +42,7 @@ export class FeedbackController {
 
   @Post()
   @HttpCode(201)
-  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @Permissions(PERMISSIONS.FEEDBACK_CREATE)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Add feedback' })
   @ApiBearerAuth()
@@ -61,7 +61,7 @@ export class FeedbackController {
 
   @Get()
   @HttpCode(200)
-  @Permissions(PERMISSIONS.PANEL_USERS)
+  @Permissions(PERMISSIONS.FEEDBACK_VIEW)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all feedbacks' })
   @ApiBearerAuth()
@@ -76,7 +76,7 @@ export class FeedbackController {
 
   @Get(':id')
   @HttpCode(200)
-  @Permissions(PERMISSIONS.PANEL_USERS)
+  @Permissions(PERMISSIONS.FEEDBACK_VIEW)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get feedback' })
   @ApiBearerAuth()
@@ -95,7 +95,7 @@ export class FeedbackController {
 
   @Patch(':id')
   @HttpCode(200)
-  @Permissions(PERMISSIONS.PANEL_USERS)
+  @Permissions(PERMISSIONS.FEEDBACK_MANAGE)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Update feedback' })
   @ApiBearerAuth()
@@ -117,7 +117,7 @@ export class FeedbackController {
 
   @Delete(':id')
   @HttpCode(200)
-  @Permissions(PERMISSIONS.PANEL_USERS)
+  @Permissions(PERMISSIONS.FEEDBACK_MANAGE)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Delete feedback' })
   @ApiBearerAuth()

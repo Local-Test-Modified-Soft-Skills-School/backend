@@ -54,7 +54,7 @@ export class UserController {
 
   @Get()
   @HttpCode(200)
-  @Permissions(PERMISSIONS.PANEL_USERS)
+  @Permissions(PERMISSIONS.USERS_VIEW)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all users' })
   @ApiBearerAuth()

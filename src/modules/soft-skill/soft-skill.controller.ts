@@ -70,7 +70,7 @@ export class SoftSkillController {
 
   @Get()
   @HttpCode(200)
-  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @Permissions(PERMISSIONS.SKILLS_VIEW)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all soft skills' })
   @ApiBearerAuth()
@@ -91,7 +91,7 @@ export class SoftSkillController {
 
   @Get(':id')
   @HttpCode(200)
-  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @Permissions(PERMISSIONS.SKILLS_VIEW)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get soft skill' })
   @ApiBearerAuth()

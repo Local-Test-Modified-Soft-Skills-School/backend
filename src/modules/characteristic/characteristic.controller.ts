@@ -76,7 +76,7 @@ export class CharacteristicController {
 
   @Get()
   @HttpCode(200)
-  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @Permissions(PERMISSIONS.CHARACTERISTICS_VIEW)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all characteristics' })
   @ApiBearerAuth()
@@ -97,7 +97,7 @@ export class CharacteristicController {
 
   @Get(':id')
   @HttpCode(200)
-  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @Permissions(PERMISSIONS.CHARACTERISTICS_VIEW)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get characteristic' })
   @ApiBearerAuth()

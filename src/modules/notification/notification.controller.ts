@@ -56,7 +56,7 @@ export class NotificationController {
   constructor(private readonly notificationService: NotificationService) { }
   @Post()
   @HttpCode(201)
-  @Permissions(PERMISSIONS.NOTIFICATIONS_SEND_USER)
+  @Permissions(PERMISSIONS.NOTIFICATIONS_SEND)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Add notification' })
   @ApiBearerAuth()
@@ -78,7 +78,7 @@ export class NotificationController {
   }
   @Post('focus-group')
   @HttpCode(200)
-  @Permissions(PERMISSIONS.NOTIFICATIONS_SEND_GROUP)
+  @Permissions(PERMISSIONS.NOTIFICATIONS_SEND)
   @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Generate focus group recommendations' })
   @ApiBearerAuth()
