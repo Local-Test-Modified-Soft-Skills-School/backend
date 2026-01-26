@@ -1,12 +1,12 @@
-const PERMISSIONS = {
-  PAGE_MAIN: 'page:main',           
-  PAGE_PROFILE: 'page:profile',     
+export const PERMISSIONS = {
+  PAGE_MAIN: 'page:main',
+  PAGE_PROFILE: 'page:profile',
 
   PAGE_CONSTRUCTOR: 'page:constructor',
   TESTS_CREATE: 'tests:create',
   TESTS_DELETE: 'tests:delete',
 
-  SKILLS_VIEW: 'skills:view',      
+  SKILLS_VIEW: 'skills:view',
   SKILLS_CREATE: 'skills:create',
   SKILLS_EDIT: 'skills:edit',
   SKILLS_DELETE: 'skills:delete',
@@ -15,7 +15,7 @@ const PERMISSIONS = {
   CHARACTERISTICS_CREATE: 'characteristics:create',
   CHARACTERISTICS_DELETE: 'characteristics:delete',
 
-  USERS_VIEW: 'users:view',        
+  USERS_VIEW: 'users:view',
   USERS_VIEW_RESULTS: 'users:view_results',
   USERS_EDIT_ROLE: 'users:edit_role',
   USERS_DELETE: 'users:delete',
@@ -69,6 +69,9 @@ export const DEFAULT_ROLES = [
     permissions: [
       PERMISSIONS.PAGE_MAIN,
       PERMISSIONS.PAGE_PROFILE,
+      PERMISSIONS.SKILLS_VIEW,
+      PERMISSIONS.CHARACTERISTICS_VIEW,
+      PERMISSIONS.FEEDBACK_VIEW,
     ],
     isSystem: true,
     isEditable: false,
