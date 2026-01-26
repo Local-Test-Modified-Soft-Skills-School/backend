@@ -19,10 +19,10 @@ import { Notification } from 'src/types/notification.type';
 import { NotificationService } from './notification.service';
 import { findByIdDto } from 'src/common/dto/findById.dto';
 import { deleteByIdDto } from 'src/common/dto/deleteById.dto';
-import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/common/enums/user-role.enum';
+import { Permissions } from 'src/common/decorators/permissions.decorator';
+import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 import { AuthGuard } from 'src/common/guards/auth.guard';
-import { RolesGuard } from 'src/common/guards/role.guard';
+import { PermissionsGuard } from 'src/common/guards/permissions.guard';
 import {
   ApiBearerAuth,
   ApiBody,
@@ -44,19 +44,20 @@ import {
   GenerateFocusGroupRequest,
   GenerateFocusGroupResponse,
 } from './dto/focus-group-swagger.dto';
-import { GenerateFocusGroupDto, FocusGroupResponseDto } from './dto/focus-group.dto';
+import {
+  GenerateFocusGroupDto,
+  FocusGroupResponseDto,
+} from './dto/focus-group.dto';
 import { Observable } from 'rxjs';
 import { User } from 'src/common/decorators/user.decorator';
-
 @ApiTags('Notification')
 @Controller('notifications')
 export class NotificationController {
   constructor(private readonly notificationService: NotificationService) { }
-
   @Post()
   @HttpCode(201)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.NOTIFICATIONS_SEND)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Add notification' })
   @ApiBearerAuth()
   @ApiBody({
@@ -73,14 +74,12 @@ export class NotificationController {
     @Body() body: CreateNotificationDto,
   ): Promise<Notification> {
     const notification = await this.notificationService.create(user.sub, body);
-
     return notification;
   }
-
   @Post('focus-group')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.NOTIFICATIONS_SEND)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Generate focus group recommendations' })
   @ApiBearerAuth()
   @ApiBody({
@@ -96,11 +95,8 @@ export class NotificationController {
     @Body() body: GenerateFocusGroupDto,
   ): Promise<FocusGroupResponseDto> {
     const focusGroup = await this.notificationService.generateFocusGroup(body);
-
     return focusGroup;
   }
-
-
   @Sse('stream')
   @ApiOperation({ summary: 'Stream notifications via SSE' })
   @ApiBearerAuth()
@@ -111,11 +107,10 @@ export class NotificationController {
   streamNotifications(): Observable<any> {
     return this.notificationService.streamNotifications();
   }
-
   @Get()
   @HttpCode(200)
-  @Roles(Role.ADMIN, Role.USER)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all notifications' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -125,14 +120,12 @@ export class NotificationController {
   })
   async getAll(): Promise<Notification[]> {
     const fetchedNotifications = await this.notificationService.getAll();
-
     return fetchedNotifications;
   }
-
   @Get('/user-notifications')
   @HttpCode(200)
-  @Roles(Role.ADMIN, Role.USER)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all users notifications' })
   @ApiBearerAuth()
   @ApiQuery({
@@ -165,14 +158,12 @@ export class NotificationController {
         Number(pageSize),
         Number(pageNumber),
       );
-
     return fetchedNotifications;
   }
-
   @Get(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN, Role.USER)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get notification' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -186,14 +177,12 @@ export class NotificationController {
   })
   async get(@Param() id: findByIdDto): Promise<Notification> {
     const fetchedNotification = await this.notificationService.get(id);
-
     return fetchedNotification;
   }
-
   @Delete(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN, Role.USER)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Delete notification' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -207,14 +196,12 @@ export class NotificationController {
   })
   async delete(@Param() id: deleteByIdDto): Promise<Notification> {
     const deletedNotification = await this.notificationService.delete(id);
-
     return deletedNotification;
   }
-
   @Patch(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN, Role.USER)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Update notification' })
   @ApiBearerAuth()
   @ApiBody({
@@ -230,8 +217,10 @@ export class NotificationController {
     @Param() id: findByIdDto,
     @Body() body: UpdateNotificationDto,
   ): Promise<Notification> {
-    const updatedNotification = await this.notificationService.update(id, body);
-
+    const updatedNotification = await this.notificationService.update(
+      id,
+      body,
+    );
     return updatedNotification;
   }
 }

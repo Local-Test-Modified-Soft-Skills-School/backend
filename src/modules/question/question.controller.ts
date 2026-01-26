@@ -31,20 +31,20 @@ import {
   UpdateQuestionResponse,
 } from './dto/question-swagger.dto';
 import { UpdateByIdDto } from 'src/common/dto/updateById.dto';
-import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/common/enums/user-role.enum';
+import { Permissions } from 'src/common/decorators/permissions.decorator';
+import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 import { AuthGuard } from 'src/common/guards/auth.guard';
-import { RolesGuard } from 'src/common/guards/role.guard';
+import { PermissionsGuard } from 'src/common/guards/permissions.guard';
 
 @ApiTags('Question')
 @Controller('questions')
 export class QuestionController {
-  constructor(private readonly questionService: QuestionService) {}
+  constructor(private readonly questionService: QuestionService) { }
 
   @Post()
   @HttpCode(201)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_CONSTRUCTOR)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Add question' })
   @ApiBearerAuth()
   @ApiBody({
@@ -66,8 +66,8 @@ export class QuestionController {
 
   @Get()
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_CONSTRUCTOR)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all questions' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -83,8 +83,8 @@ export class QuestionController {
 
   @Get(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_CONSTRUCTOR)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get question' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -104,8 +104,8 @@ export class QuestionController {
 
   @Delete(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_CONSTRUCTOR)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Delete question' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -125,8 +125,8 @@ export class QuestionController {
 
   @Patch(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_CONSTRUCTOR)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Update question' })
   @ApiBearerAuth()
   @ApiBody({

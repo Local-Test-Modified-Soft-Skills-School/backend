@@ -6,7 +6,13 @@ export type FeedbackDocument = HydratedDocument<Feedback>;
 @Schema()
 export class Feedback {
   @Prop()
-  testId: Types.ObjectId;
+  testId: string;
+
+  @Prop()
+  userId: string;
+
+  @Prop()
+  authorId: string;
 
   @Prop()
   title: string;

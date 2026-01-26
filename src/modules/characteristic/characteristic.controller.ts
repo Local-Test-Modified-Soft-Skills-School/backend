@@ -20,10 +20,10 @@ import {
 import { CharacteristicService } from './characteristic.service';
 import { CreateCharacteristicDto } from './dto/characteristic.dto';
 import { Characteristic } from 'src/types/characteristic.type';
-import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/common/enums/user-role.enum';
+import { Permissions } from 'src/common/decorators/permissions.decorator';
+import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 import { AuthGuard } from 'src/common/guards/auth.guard';
-import { RolesGuard } from 'src/common/guards/role.guard';
+import { PermissionsGuard } from 'src/common/guards/permissions.guard';
 import {
   CreateCharacteristicRequest,
   CreateCharacteristicResponse,
@@ -38,12 +38,12 @@ import { deleteByIdDto } from 'src/common/dto/deleteById.dto';
 @ApiTags('Characteristic')
 @Controller('characteristics')
 export class CharacteristicController {
-  constructor(private readonly characteristicService: CharacteristicService) {}
+  constructor(private readonly characteristicService: CharacteristicService) { }
 
   @Post()
   @HttpCode(201)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.CHARACTERISTICS_CREATE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Add characteristic' })
   @ApiBearerAuth()
   @ApiBody({
@@ -76,8 +76,8 @@ export class CharacteristicController {
 
   @Get()
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.CHARACTERISTICS_VIEW)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all characteristics' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -97,8 +97,8 @@ export class CharacteristicController {
 
   @Get(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN, Role.USER)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.CHARACTERISTICS_VIEW)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get characteristic' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -133,8 +133,8 @@ export class CharacteristicController {
 
   @Delete(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.CHARACTERISTICS_DELETE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Delete characteristic' })
   @ApiBearerAuth()
   @ApiResponse({

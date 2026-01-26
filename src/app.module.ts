@@ -12,6 +12,7 @@ import { CharacteristicModule } from './modules/characteristic/characteristic.mo
 import { NotificationModule } from './modules/notification/notification.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
 import { UploadModule } from './modules/upload/upload.module';
+import { RoleModule } from './modules/role/role.module';
 
 @Module({
   imports: [
@@ -26,8 +27,9 @@ import { UploadModule } from './modules/upload/upload.module';
     NotificationModule,
     FeedbackModule,
     UploadModule,
+    RoleModule,
   ],
   controllers: [AppController],
   providers: [AppService, Logger],
 })
-export class AppModule {}
+export class AppModule { }

@@ -5,17 +5,21 @@ import { findByIdDto } from 'src/common/dto/findById.dto';
 import { UpdateByIdDto } from 'src/common/dto/updateById.dto';
 import { LoggerService } from 'src/common/helpers/winston.logger';
 import { User as UserDB } from 'src/database/models/user.schema';
+import { Role as RoleDB } from 'src/database/models/role.schema';
 import { User } from 'src/types/user.type';
 import { AddResultsDto, UpdateUserDto } from './dto/user.dto';
 import { Test } from 'src/database/models/test.schema';
 import { BELBIN_TEST_ID, BelbinRole } from 'src/common/enums/belbin.enum';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class UserService {
   constructor(
     @InjectModel(UserDB.name) private readonly userModel: Model<UserDB>,
     @InjectModel(Test.name) private readonly testModel: Model<Test>,
+    @InjectModel(RoleDB.name) private readonly roleModel: Model<RoleDB>,
     private readonly logger: LoggerService,
+    private readonly jwtService: JwtService,
   ) { }
 
   async findAll(): Promise<User[]> {
@@ -57,7 +61,15 @@ export class UserService {
       points: (elem[1] as any[]).reduce((acc, current) => acc + current, 0),
     }));
 
-    return { ...fetchedUser.toObject(), characteristics };
+    let permissions: string[] = [];
+    if (fetchedUser.role) {
+      const roleData = await this.roleModel.findOne({ key: fetchedUser.role });
+      if (roleData) {
+        permissions = roleData.permissions || [];
+      }
+    }
+
+    return { ...fetchedUser.toObject(), characteristics, permissions };
   }
 
   async update(
@@ -65,6 +77,13 @@ export class UserService {
     updateUserDto: UpdateUserDto,
   ): Promise<User> {
     const { id } = userId;
+
+    const oldUser = await this.userModel.findById(id);
+    
+    if (!oldUser) {
+      this.logger.error('User not found');
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
 
     const updatedUser = await this.userModel.findByIdAndUpdate(
       id,
@@ -77,6 +96,25 @@ export class UserService {
     if (!updatedUser) {
       this.logger.error('User not found');
       throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
+
+    if (updateUserDto.role && updateUserDto.role !== oldUser.role) {
+      const payload = { 
+        sub: updatedUser._id, 
+        email: updatedUser.email, 
+        role: updateUserDto.role 
+      };
+      const newToken = await this.jwtService.signAsync(payload);
+      
+      const userWithNewToken = await this.userModel.findByIdAndUpdate(
+        id,
+        { $set: { token: newToken } },
+        { new: true },
+      );
+      
+      this.logger.info('Regenerated token for user with new role:', updateUserDto.role);
+      
+      return userWithNewToken;
     }
 
     return updatedUser;

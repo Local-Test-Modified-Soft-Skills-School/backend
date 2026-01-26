@@ -112,6 +112,15 @@ export class UpdateUserDto extends OmitType(UserDto, [
 
   @IsOptional()
   direction: string;
+
+  @ApiProperty({
+    example: 'USER',
+    required: false,
+    enum: ['USER', 'ADMIN', 'EXPERT'],
+  })
+  @IsOptional()
+  @IsString()
+  role?: string;
 }
 
 export class AddResultsDto {

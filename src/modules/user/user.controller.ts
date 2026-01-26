@@ -31,9 +31,9 @@ import {
   UpdateUserResponse,
 } from './dto/user-swagger.dto';
 import { AuthGuard } from 'src/common/guards/auth.guard';
-import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/common/enums/user-role.enum';
-import { RolesGuard } from 'src/common/guards/role.guard';
+import { Permissions } from 'src/common/decorators/permissions.decorator';
+import { PermissionsGuard } from 'src/common/guards/permissions.guard';
+import { PERMISSIONS } from 'src/common/constants/permissions.constant';
 import { UpdateByIdDto } from 'src/common/dto/updateById.dto';
 import {
   AddBelbinResultsDto,
@@ -54,8 +54,8 @@ export class UserController {
 
   @Get()
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.USERS_VIEW)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get all users' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -75,8 +75,8 @@ export class UserController {
 
   @Get(':id')
   @HttpCode(200)
-  @Roles(Role.USER, Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Get user' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -100,8 +100,8 @@ export class UserController {
 
   @Patch(':id')
   @HttpCode(200)
-  @Roles(Role.USER, Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.USERS_EDIT_ROLE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Update user' })
   @ApiBearerAuth()
   @ApiBody({
@@ -132,8 +132,8 @@ export class UserController {
 
   @Delete(':id')
   @HttpCode(200)
-  @Roles(Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.USERS_DELETE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Delete user' })
   @ApiBearerAuth()
   @ApiResponse({
@@ -157,8 +157,8 @@ export class UserController {
 
   @Post(':userId/tests/belbin/results')
   @HttpCode(201)
-  @Roles(Role.USER, Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   @ApiOperation({ summary: 'Submit belbin test results' })
   @ApiBearerAuth()
   @ApiBody({
@@ -183,8 +183,8 @@ export class UserController {
 
   @Post(':userId/tests/:testId/results')
   @HttpCode(201)
-  @Roles(Role.USER, Role.ADMIN)
-  @UseGuards(AuthGuard, RolesGuard)
+  @Permissions(PERMISSIONS.PAGE_PROFILE)
+  @UseGuards(AuthGuard, PermissionsGuard)
   async addResults(
     @Body() body: AddResultsDto[],
     @Param('userId') userId: string,
